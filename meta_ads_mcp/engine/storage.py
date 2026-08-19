@@ -36,8 +36,6 @@ _slug_cache: dict[str, str] = {}
 
 def _load_slug_map():
     """Load account_id -> slug mapping from accounts.yaml."""
-    if _slug_cache:
-        return
     import yaml
     registry_path = os.path.join(
         os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
@@ -46,6 +44,7 @@ def _load_slug_map():
     try:
         with open(registry_path, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f)
+        _slug_cache.clear()
         for slug, info in (data.get("clients", {}) or {}).items():
             acc_id = info.get("account_id", "")
             if acc_id:
