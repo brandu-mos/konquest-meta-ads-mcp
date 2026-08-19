@@ -26,6 +26,15 @@ class TestRunSetupCheckRegistration:
                         return
                 pytest.fail("run_setup_check is not registered with @mcp.tool()")
 
+    def test_public_setup_instructions_only_reference_available_steps(self):
+        import inspect
+        from meta_ads_mcp.core import setup
+
+        source = inspect.getsource(setup.run_setup_check)
+        assert "bootstrap_client_vault" not in source
+        assert "config/accounts.yaml" in source
+        assert "01_CLIENTS" in source
+
 
 class TestReadinessLogic:
 

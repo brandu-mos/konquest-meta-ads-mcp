@@ -57,8 +57,8 @@ def run_setup_check() -> dict:
     vault_path = os.environ.get("VAULT_PATH", "")
     vault_available = False
     if not vault_path:
-        checks.append(_check("vault_path", "fail", "VAULT_PATH not set. Required for campaign/ad creation and updates. Set VAULT_PATH to a directory path. Then run bootstrap_client_vault for each client.", scope="global"))
-        fix_instructions.append("Set VAULT_PATH environment variable to a directory path (e.g., /Users/you/marketing-vault or C:\\Users\\you\\marketing-vault). Then run bootstrap_client_vault for each client account.")
+        checks.append(_check("vault_path", "fail", "VAULT_PATH not set. Required for campaign/ad creation and updates. Set it to a directory path, then create 01_CLIENTS/<slug>/ for each client registered in config/accounts.yaml.", scope="global"))
+        fix_instructions.append("Set VAULT_PATH environment variable to a directory path (e.g., /Users/you/marketing-vault or C:\\Users\\you\\marketing-vault). For each entry under clients in config/accounts.yaml, create VAULT_PATH/01_CLIENTS/<slug>/ and add the client vault files.")
     elif not Path(vault_path).is_dir():
         checks.append(_check("vault_path", "fail", f"VAULT_PATH set to '{vault_path}' but directory does not exist. Create it or fix the path.", scope="global"))
         fix_instructions.append(f"Create directory: mkdir -p {vault_path}")
@@ -201,13 +201,13 @@ def run_setup_check() -> dict:
             slug = resolve_slug(acct_id)
             if not slug:
                 checks.append(_check(f"{acct_id}_vault", "fail",
-                    "No client slug in accounts.yaml. Write operations will be blocked. Run bootstrap_client_vault after registering this account.",
+                    "No client slug in config/accounts.yaml. Write operations will be blocked. Add this account under clients with account_id and a slug, then create VAULT_PATH/01_CLIENTS/<slug>/.",
                     scope=acct_scope))
             else:
                 client_dir = Path(vault_path) / "01_CLIENTS" / slug
                 if not client_dir.exists():
                     checks.append(_check(f"{acct_id}_vault", "fail",
-                        f"Vault directory missing: 01_CLIENTS/{slug}/. Run bootstrap_client_vault with account_id='{acct_id}' to create it.",
+                        f"Vault directory missing: 01_CLIENTS/{slug}/. Create it manually and add 00-profile.md, 02-icp-personas.md, and 04-brand-voice.md.",
                         scope=acct_scope))
                 else:
                     profile = client_dir / "00-profile.md"
